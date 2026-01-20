@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { Interpreter } from "../src/interpreter/interpreter";
-import type { RuntimeValue } from "../src/interpreter/values";
-import { Lexer } from "../src/lexer/lexer";
-import { Parser } from "../src/parser/parser";
+import { Interpreter } from "./interpreter";
+import type { RuntimeValue } from "./values";
+import { Lexer } from "..//lexer/lexer";
+import { Parser } from "../parser/parser";
 
 describe("Interpreter", () => {
 	function interpret(source: string): RuntimeValue {

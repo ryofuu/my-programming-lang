@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { Lexer } from "../src/lexer/lexer";
-import { Parser } from "../src/parser/parser";
+import { Lexer } from "../lexer/lexer";
+import { Parser } from "./parser";
+
+// Helper to access array elements with assertion
+function at<T>(arr: T[], index: number): T {
+	const item = arr[index];
+	if (item === undefined) throw new Error(`No item at index ${index}`);
+	return item;
+}
 
 describe("Parser", () => {
 	function parse(source: string) {
@@ -14,7 +21,7 @@ describe("Parser", () => {
 		const program = parse("42;");
 
 		expect(program.statements.length).toBe(1);
-		expect(program.statements[0].kind).toBe("ExpressionStatement");
+		expect(at(program.statements, 0).kind).toBe("ExpressionStatement");
 
 		const expr = (program.statements[0] as any).expression;
 		expect(expr.kind).toBe("IntLiteral");
@@ -78,7 +85,7 @@ describe("Parser", () => {
 	test("parses variable declaration", () => {
 		const program = parse("let x: int = 10;");
 
-		expect(program.statements[0].kind).toBe("VariableDeclaration");
+		expect(at(program.statements, 0).kind).toBe("VariableDeclaration");
 		const decl = program.statements[0] as any;
 		expect(decl.name).toBe("x");
 		expect(decl.type.kind).toBe("SimpleType");
@@ -99,7 +106,7 @@ describe("Parser", () => {
 	test("parses function declaration", () => {
 		const program = parse("func add(a: int, b: int): int { return a + b; }");
 
-		expect(program.statements[0].kind).toBe("FunctionDeclaration");
+		expect(at(program.statements, 0).kind).toBe("FunctionDeclaration");
 		const fn = program.statements[0] as any;
 		expect(fn.name).toBe("add");
 		expect(fn.params.length).toBe(2);
@@ -112,7 +119,7 @@ describe("Parser", () => {
 	test("parses if statement", () => {
 		const program = parse("if (x > 0) { print(x); }");
 
-		expect(program.statements[0].kind).toBe("IfStatement");
+		expect(at(program.statements, 0).kind).toBe("IfStatement");
 		const ifStmt = program.statements[0] as any;
 		expect(ifStmt.condition.kind).toBe("BinaryExpression");
 		expect(ifStmt.condition.operator).toBe(">");
@@ -130,7 +137,7 @@ describe("Parser", () => {
 	test("parses while statement", () => {
 		const program = parse("while (x > 0) { x = x - 1; }");
 
-		expect(program.statements[0].kind).toBe("WhileStatement");
+		expect(at(program.statements, 0).kind).toBe("WhileStatement");
 		const whileStmt = program.statements[0] as any;
 		expect(whileStmt.condition.kind).toBe("BinaryExpression");
 		expect(whileStmt.body.kind).toBe("BlockStatement");
@@ -141,7 +148,7 @@ describe("Parser", () => {
 			"for (let i: int = 0; i < 10; i = i + 1) { print(i); }",
 		);
 
-		expect(program.statements[0].kind).toBe("ForStatement");
+		expect(at(program.statements, 0).kind).toBe("ForStatement");
 		const forStmt = program.statements[0] as any;
 		expect(forStmt.init.kind).toBe("VariableDeclaration");
 		expect(forStmt.condition.kind).toBe("BinaryExpression");
@@ -211,7 +218,7 @@ describe("Parser", () => {
       }
     `);
 
-		expect(program.statements[0].kind).toBe("ClassDeclaration");
+		expect(at(program.statements, 0).kind).toBe("ClassDeclaration");
 		const classDecl = program.statements[0] as any;
 		expect(classDecl.name).toBe("Person");
 		expect(classDecl.fields.length).toBe(2);

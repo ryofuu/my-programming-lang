@@ -50,7 +50,7 @@ bun test
 bun typecheck
 
 # Lint
-bunx biome check src/
+bunx lint
 ```
 
 ## ディレクトリ構成
@@ -76,7 +76,7 @@ src/
 └── repl/
     └── repl.ts              # REPL
 
-tests/                       # テストコード
+src/**/*.test.ts             # テストコード（各モジュールと同じディレクトリ）
 examples/                    # サンプルプログラム
 vscode-mochi/                # VSCode拡張
 ```
@@ -85,7 +85,7 @@ vscode-mochi/                # VSCode拡張
 
 | ファイル | 用途 |
 |----------|------|
-| `tsconfig.json` | TypeScript設定（testsを除外） |
+| `tsconfig.json` | TypeScript設定（*.test.tsを除外） |
 | `biome.json` | Biome lint設定（anyとnon-null assertionは警告） |
 
 ## Lintの警告について
@@ -155,9 +155,9 @@ vscode-mochi/                # VSCode拡張
 bun test
 
 # 特定のテストファイル
-bun test tests/lexer.test.ts
-bun test tests/parser.test.ts
-bun test tests/interpreter.test.ts
+bun test src/lexer/lexer.test.ts
+bun test src/parser/parser.test.ts
+bun test src/interpreter/interpreter.test.ts
 ```
 
 ## VSCode拡張のインストール
