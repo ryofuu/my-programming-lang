@@ -1,0 +1,54 @@
+// Control flow in Mochi
+
+// If-else statement
+let age: int = 20;
+
+if (age >= 18) {
+    print("You are an adult");
+} else {
+    print("You are a minor");
+}
+
+// If-else if-else
+let score: int = 85;
+
+if (score >= 90) {
+    print("Grade: A");
+} else if (score >= 80) {
+    print("Grade: B");
+} else if (score >= 70) {
+    print("Grade: C");
+} else if (score >= 60) {
+    print("Grade: D");
+} else {
+    print("Grade: F");
+}
+
+// While loop
+print("\nCounting with while:");
+let i: int = 1;
+while (i <= 5) {
+    print(toString(i));
+    i = i + 1;
+}
+
+// For loop
+print("\nCounting with for:");
+for (let j: int = 1; j <= 5; j = j + 1) {
+    print(toString(j));
+}
+
+// Nested loops
+print("\nMultiplication table (1-3):");
+for (let a: int = 1; a <= 3; a = a + 1) {
+    for (let b: int = 1; b <= 3; b = b + 1) {
+        print(toString(a) + " x " + toString(b) + " = " + toString(a * b));
+    }
+}
+
+// Sum of 1 to N
+let sum: int = 0;
+for (let n: int = 1; n <= 10; n = n + 1) {
+    sum = sum + n;
+}
+print("\nSum of 1 to 10: " + toString(sum));

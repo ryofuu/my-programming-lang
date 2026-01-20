@@ -1,0 +1,35 @@
+{
+  "name": "mochi-language",
+  "displayName": "Mochi Language",
+  "description": "Syntax highlighting for the Mochi programming language",
+  "version": "0.1.0",
+  "publisher": "mochi-lang",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mochi",
+        "aliases": [
+          "Mochi",
+          "mochi"
+        ],
+        "extensions": [
+          ".mochi"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mochi",
+        "scopeName": "source.mochi",
+        "path": "./syntaxes/mochi.tmLanguage.json"
+      }
+    ]
+  }
+}

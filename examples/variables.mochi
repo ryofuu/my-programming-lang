@@ -1,0 +1,20 @@
+// Variable declarations in Mochi
+
+// Mutable variable
+let x: int = 10;
+print("x = " + toString(x));
+
+// Constant
+const PI: float = 3.14159;
+print("PI = " + toString(PI));
+
+// Variable assignment
+x = 20;
+print("x after assignment = " + toString(x));
+
+// Type inference from initialization
+let name: string = "Mochi";
+let isAwesome: bool = true;
+
+print("Language: " + name);
+print("Is awesome: " + toString(isAwesome));

@@ -1,0 +1,143 @@
+// Classes and Inheritance in Mochi
+
+// Basic class
+class Point {
+    x: int;
+    y: int;
+
+    constructor(x: int, y: int) {
+        this.x = x;
+        this.y = y;
+    }
+
+    func toString(): string {
+        return "(" + toString(this.x) + ", " + toString(this.y) + ")";
+    }
+
+    func distance(): float {
+        return sqrt(pow(this.x, 2) + pow(this.y, 2));
+    }
+}
+
+let p: Point = new Point(3, 4);
+print("Point: " + p.toString());
+print("Distance from origin: " + toString(p.distance()));
+
+// Class with methods
+class Counter {
+    value: int;
+
+    constructor(initial: int) {
+        this.value = initial;
+    }
+
+    func increment(): int {
+        this.value = this.value + 1;
+        return this.value;
+    }
+
+    func decrement(): int {
+        this.value = this.value - 1;
+        return this.value;
+    }
+
+    func getValue(): int {
+        return this.value;
+    }
+}
+
+let counter: Counter = new Counter(0);
+print("\nCounter:");
+print("Initial: " + toString(counter.getValue()));
+counter.increment();
+counter.increment();
+counter.increment();
+print("After 3 increments: " + toString(counter.getValue()));
+counter.decrement();
+print("After 1 decrement: " + toString(counter.getValue()));
+
+// Inheritance
+class Animal {
+    name: string;
+
+    constructor(name: string) {
+        this.name = name;
+    }
+
+    func speak(): string {
+        return "...";
+    }
+
+    func describe(): string {
+        return this.name + " says: " + this.speak();
+    }
+}
+
+class Dog extends Animal {
+    breed: string;
+
+    constructor(name: string, breed: string) {
+        super(name);
+        this.breed = breed;
+    }
+
+    func speak(): string {
+        return "Woof!";
+    }
+
+    func describe(): string {
+        return this.name + " the " + this.breed + " says: " + this.speak();
+    }
+}
+
+class Cat extends Animal {
+    constructor(name: string) {
+        super(name);
+    }
+
+    func speak(): string {
+        return "Meow!";
+    }
+}
+
+print("\nAnimals:");
+let dog: Dog = new Dog("Buddy", "Golden Retriever");
+let cat: Cat = new Cat("Whiskers");
+
+print(dog.describe());
+print(cat.describe());
+
+// Person class example
+class Person {
+    name: string;
+    age: int;
+
+    constructor(name: string, age: int) {
+        this.name = name;
+        this.age = age;
+    }
+
+    func greet(): string {
+        return "Hello, I'm " + this.name + " and I'm " + toString(this.age) + " years old.";
+    }
+}
+
+class Student extends Person {
+    grade: int;
+
+    constructor(name: string, age: int, grade: int) {
+        super(name, age);
+        this.grade = grade;
+    }
+
+    func greet(): string {
+        return "Hello, I'm " + this.name + ", " + toString(this.age) + " years old, in grade " + toString(this.grade) + ".";
+    }
+}
+
+print("\nPeople:");
+let person: Person = new Person("Alice", 30);
+let student: Student = new Student("Bob", 15, 10);
+
+print(person.greet());
+print(student.greet());

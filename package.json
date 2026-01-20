@@ -1,12 +1,27 @@
 {
-  "name": "my-browser",
-  "module": "index.ts",
-  "type": "module",
-  "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  }
+	"name": "mochi-lang",
+	"version": "0.1.0",
+	"description": "Mochi - A statically typed, object-oriented programming language",
+	"module": "src/index.ts",
+	"type": "module",
+	"private": true,
+	"bin": {
+		"mochi": "src/index.ts"
+	},
+	"scripts": {
+		"start": "bun run src/index.ts",
+		"repl": "bun run src/index.ts",
+		"test": "bun test",
+		"run": "bun run src/index.ts",
+		"typecheck": "bun tsc --noEmit",
+		"lint": "biome lint",
+		"lint:fix": "biome lint --fix"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.11",
+		"@types/bun": "latest"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	}
 }

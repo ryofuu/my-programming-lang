@@ -1,0 +1,49 @@
+// Arrays in Mochi
+
+// Array literal
+let numbers: Array<int> = [1, 2, 3, 4, 5];
+print("Numbers: " + toString(numbers));
+print("Length: " + toString(len(numbers)));
+
+// Accessing elements
+print("First element: " + toString(numbers[0]));
+print("Last element: " + toString(numbers[4]));
+
+// Modifying elements
+numbers[0] = 10;
+print("After modification: " + toString(numbers));
+
+// Iterating over array
+print("\nIterating:");
+for (let i: int = 0; i < len(numbers); i = i + 1) {
+    print("numbers[" + toString(i) + "] = " + toString(numbers[i]));
+}
+
+// Higher-order functions
+let doubled: Array<int> = map(numbers, (x: int): int => x * 2);
+print("\nDoubled: " + toString(doubled));
+
+let evens: Array<int> = filter(numbers, (x: int): bool => x % 2 == 0);
+print("Evens: " + toString(evens));
+
+let sum: int = reduce(numbers, (acc: int, x: int): int => acc + x, 0);
+print("Sum: " + toString(sum));
+
+// String array
+let fruits: Array<string> = ["apple", "banana", "cherry"];
+print("\nFruits: " + toString(fruits));
+
+// Using range
+let range1to5: Array<int> = range(1, 6);
+print("\nRange 1-5: " + toString(range1to5));
+
+// Push elements
+let stack: Array<int> = [1, 2, 3];
+push(stack, 4);
+push(stack, 5);
+print("\nStack after push: " + toString(stack));
+
+// Pop element
+let popped: int = pop(stack);
+print("Popped: " + toString(popped));
+print("Stack after pop: " + toString(stack));
