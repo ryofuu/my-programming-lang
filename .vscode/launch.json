@@ -1,0 +1,37 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Debug Bun Test",
+			"type": "bun",
+			"request": "launch",
+			"program": "test",
+			"cwd": "${workspaceFolder}",
+			"stopOnEntry": false
+		},
+		{
+			"name": "Debug Bun Test (Current File)",
+			"type": "bun",
+			"request": "launch",
+			"program": "test",
+			"args": ["${relativeFile}"],
+			"cwd": "${workspaceFolder}",
+			"stopOnEntry": false
+		},
+		{
+			"name": "Debug Bun Run",
+			"type": "bun",
+			"request": "launch",
+			"program": "${file}",
+			"cwd": "${workspaceFolder}",
+			"stopOnEntry": false
+		},
+		{
+			"name": "Attach to Bun (9229)",
+			"type": "bun",
+			"request": "attach",
+			"url": "ws://localhost:9229/",
+			"stopOnEntry": false
+		}
+	]
+}

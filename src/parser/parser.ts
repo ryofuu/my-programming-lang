@@ -92,43 +92,43 @@ export class Parser {
 
 	private parseVariableDeclaration(): Statement {
 		const isConst = this.check(TokenType.CONST);
-		this.advance(); // consume let/const
+		this.consume(); // consume let/const
 
-		const name = this.expect(
+		const name = this.consumeExpect(
 			TokenType.IDENTIFIER,
 			"Expected variable name",
 		).value;
 
 		let type: TypeAnnotation | null = null;
 		if (this.check(TokenType.COLON)) {
-			this.advance();
+			this.consume();
 			type = this.parseTypeAnnotation();
 		}
 
 		let value: Expression | null = null;
 		if (this.check(TokenType.ASSIGN)) {
-			this.advance();
+			this.consume();
 			value = this.parseExpression();
 		}
 
-		this.expect(TokenType.SEMICOLON, "Expected ';' after variable declaration");
+		this.consumeExpect(TokenType.SEMICOLON, "Expected ';' after variable declaration");
 		return createVariableDeclaration(name, type, value, isConst);
 	}
 
 	private parseFunctionDeclaration(): FunctionDeclaration {
-		this.advance(); // consume func
-		const name = this.expect(
+		this.consume(); // consume func
+		const name = this.consumeExpect(
 			TokenType.IDENTIFIER,
 			"Expected function name",
 		).value;
 
-		this.expect(TokenType.LPAREN, "Expected '(' after function name");
+		this.consumeExpect(TokenType.LPAREN, "Expected '(' after function name");
 		const params = this.parseParameters();
-		this.expect(TokenType.RPAREN, "Expected ')' after parameters");
+		this.consumeExpect(TokenType.RPAREN, "Expected ')' after parameters");
 
 		let returnType: TypeAnnotation | null = null;
 		if (this.check(TokenType.COLON)) {
-			this.advance();
+			this.consume();
 			returnType = this.parseTypeAnnotation();
 		}
 
@@ -141,41 +141,41 @@ export class Parser {
 
 		if (!this.check(TokenType.RPAREN)) {
 			do {
-				const name = this.expect(
+				const name = this.consumeExpect(
 					TokenType.IDENTIFIER,
 					"Expected parameter name",
 				).value;
-				this.expect(TokenType.COLON, "Expected ':' after parameter name");
+				this.consumeExpect(TokenType.COLON, "Expected ':' after parameter name");
 				const type = this.parseTypeAnnotation();
 				params.push({ name, type });
-			} while (this.match(TokenType.COMMA));
+			} while (this.consumeIf(TokenType.COMMA));
 		}
 
 		return params;
 	}
 
 	private parseReturnStatement(): Statement {
-		this.advance(); // consume return
+		this.consume(); // consume return
 
 		let value: Expression | null = null;
 		if (!this.check(TokenType.SEMICOLON)) {
 			value = this.parseExpression();
 		}
 
-		this.expect(TokenType.SEMICOLON, "Expected ';' after return statement");
+		this.consumeExpect(TokenType.SEMICOLON, "Expected ';' after return statement");
 		return createReturnStatement(value);
 	}
 
 	private parseIfStatement(): Statement {
-		this.advance(); // consume if
-		this.expect(TokenType.LPAREN, "Expected '(' after 'if'");
+		this.consume(); // consume if
+		this.consumeExpect(TokenType.LPAREN, "Expected '(' after 'if'");
 		const condition = this.parseExpression();
-		this.expect(TokenType.RPAREN, "Expected ')' after condition");
+		this.consumeExpect(TokenType.RPAREN, "Expected ')' after condition");
 
 		const consequence = this.parseBlockStatement();
 
 		let alternative: Statement | null = null;
-		if (this.match(TokenType.ELSE)) {
+		if (this.consumeIf(TokenType.ELSE)) {
 			if (this.check(TokenType.IF)) {
 				alternative = this.parseIfStatement();
 			} else {
@@ -187,18 +187,18 @@ export class Parser {
 	}
 
 	private parseWhileStatement(): Statement {
-		this.advance(); // consume while
-		this.expect(TokenType.LPAREN, "Expected '(' after 'while'");
+		this.consume(); // consume while
+		this.consumeExpect(TokenType.LPAREN, "Expected '(' after 'while'");
 		const condition = this.parseExpression();
-		this.expect(TokenType.RPAREN, "Expected ')' after condition");
+		this.consumeExpect(TokenType.RPAREN, "Expected ')' after condition");
 
 		const body = this.parseBlockStatement();
 		return createWhileStatement(condition, body);
 	}
 
 	private parseForStatement(): Statement {
-		this.advance(); // consume for
-		this.expect(TokenType.LPAREN, "Expected '(' after 'for'");
+		this.consume(); // consume for
+		this.consumeExpect(TokenType.LPAREN, "Expected '(' after 'for'");
 
 		let init: Statement | null = null;
 		if (!this.check(TokenType.SEMICOLON)) {
@@ -208,27 +208,27 @@ export class Parser {
 				init = this.parseExpressionStatement();
 			}
 		} else {
-			this.advance(); // consume ;
+			this.consume(); // consume ;
 		}
 
 		let condition: Expression | null = null;
 		if (!this.check(TokenType.SEMICOLON)) {
 			condition = this.parseExpression();
 		}
-		this.expect(TokenType.SEMICOLON, "Expected ';' after for condition");
+		this.consumeExpect(TokenType.SEMICOLON, "Expected ';' after for condition");
 
 		let update: Expression | null = null;
 		if (!this.check(TokenType.RPAREN)) {
 			update = this.parseExpression();
 		}
-		this.expect(TokenType.RPAREN, "Expected ')' after for clauses");
+		this.consumeExpect(TokenType.RPAREN, "Expected ')' after for clauses");
 
 		const body = this.parseBlockStatement();
 		return createForStatement(init, condition, update, body);
 	}
 
 	private parseBlockStatement(): BlockStatement {
-		this.expect(TokenType.LBRACE, "Expected '{'");
+		this.consumeExpect(TokenType.LBRACE, "Expected '{'");
 
 		const statements: Statement[] = [];
 		while (!this.check(TokenType.RBRACE) && !this.isAtEnd()) {
@@ -238,23 +238,23 @@ export class Parser {
 			}
 		}
 
-		this.expect(TokenType.RBRACE, "Expected '}'");
+		this.consumeExpect(TokenType.RBRACE, "Expected '}'");
 		return createBlockStatement(statements);
 	}
 
 	private parseClassDeclaration(): Statement {
-		this.advance(); // consume class
-		const name = this.expect(TokenType.IDENTIFIER, "Expected class name").value;
+		this.consume(); // consume class
+		const name = this.consumeExpect(TokenType.IDENTIFIER, "Expected class name").value;
 
 		let superClass: string | null = null;
-		if (this.match(TokenType.EXTENDS)) {
-			superClass = this.expect(
+		if (this.consumeIf(TokenType.EXTENDS)) {
+			superClass = this.consumeExpect(
 				TokenType.IDENTIFIER,
 				"Expected superclass name",
 			).value;
 		}
 
-		this.expect(TokenType.LBRACE, "Expected '{' after class name");
+		this.consumeExpect(TokenType.LBRACE, "Expected '{' after class name");
 
 		const fields: FieldDeclaration[] = [];
 		let ctor: ConstructorDeclaration | null = null;
@@ -266,10 +266,10 @@ export class Parser {
 			} else if (this.check(TokenType.FUNC)) {
 				methods.push(this.parseFunctionDeclaration());
 			} else if (this.check(TokenType.IDENTIFIER)) {
-				const fieldName = this.advance().value;
-				this.expect(TokenType.COLON, "Expected ':' after field name");
+				const fieldName = this.consume().value;
+				this.consumeExpect(TokenType.COLON, "Expected ':' after field name");
 				const fieldType = this.parseTypeAnnotation();
-				this.expect(
+				this.consumeExpect(
 					TokenType.SEMICOLON,
 					"Expected ';' after field declaration",
 				);
@@ -279,15 +279,15 @@ export class Parser {
 			}
 		}
 
-		this.expect(TokenType.RBRACE, "Expected '}' after class body");
+		this.consumeExpect(TokenType.RBRACE, "Expected '}' after class body");
 		return createClassDeclaration(name, superClass, fields, ctor, methods);
 	}
 
 	private parseConstructorDeclaration(): ConstructorDeclaration {
-		this.advance(); // consume constructor
-		this.expect(TokenType.LPAREN, "Expected '(' after 'constructor'");
+		this.consume(); // consume constructor
+		this.consumeExpect(TokenType.LPAREN, "Expected '(' after 'constructor'");
 		const params = this.parseParameters();
-		this.expect(TokenType.RPAREN, "Expected ')' after parameters");
+		this.consumeExpect(TokenType.RPAREN, "Expected ')' after parameters");
 
 		const body = this.parseBlockStatement();
 		return { kind: "ConstructorDeclaration", params, body };
@@ -295,7 +295,7 @@ export class Parser {
 
 	private parseExpressionStatement(): Statement {
 		const expr = this.parseExpression();
-		this.expect(TokenType.SEMICOLON, "Expected ';' after expression");
+		this.consumeExpect(TokenType.SEMICOLON, "Expected ';' after expression");
 		return createExpressionStatement(expr);
 	}
 
@@ -307,7 +307,7 @@ export class Parser {
 		const expr = this.parseOr();
 
 		if (this.check(TokenType.ASSIGN)) {
-			this.advance();
+			this.consume();
 			const value = this.parseAssignment();
 			return createAssignmentExpression(expr, value);
 		}
@@ -318,7 +318,7 @@ export class Parser {
 	private parseOr(): Expression {
 		let left = this.parseAnd();
 
-		while (this.match(TokenType.OR)) {
+		while (this.consumeIf(TokenType.OR)) {
 			const right = this.parseAnd();
 			left = createBinaryExpression("||", left, right);
 		}
@@ -329,7 +329,7 @@ export class Parser {
 	private parseAnd(): Expression {
 		let left = this.parseEquality();
 
-		while (this.match(TokenType.AND)) {
+		while (this.consumeIf(TokenType.AND)) {
 			const right = this.parseEquality();
 			left = createBinaryExpression("&&", left, right);
 		}
@@ -341,7 +341,7 @@ export class Parser {
 		let left = this.parseComparison();
 
 		while (this.check(TokenType.EQ) || this.check(TokenType.NEQ)) {
-			const operator = this.advance().value;
+			const operator = this.consume().value;
 			const right = this.parseComparison();
 			left = createBinaryExpression(operator, left, right);
 		}
@@ -358,7 +358,7 @@ export class Parser {
 			this.check(TokenType.LTE) ||
 			this.check(TokenType.GTE)
 		) {
-			const operator = this.advance().value;
+			const operator = this.consume().value;
 			const right = this.parseTerm();
 			left = createBinaryExpression(operator, left, right);
 		}
@@ -370,7 +370,7 @@ export class Parser {
 		let left = this.parseFactor();
 
 		while (this.check(TokenType.PLUS) || this.check(TokenType.MINUS)) {
-			const operator = this.advance().value;
+			const operator = this.consume().value;
 			const right = this.parseFactor();
 			left = createBinaryExpression(operator, left, right);
 		}
@@ -386,7 +386,7 @@ export class Parser {
 			this.check(TokenType.SLASH) ||
 			this.check(TokenType.PERCENT)
 		) {
-			const operator = this.advance().value;
+			const operator = this.consume().value;
 			const right = this.parseUnary();
 			left = createBinaryExpression(operator, left, right);
 		}
@@ -396,7 +396,7 @@ export class Parser {
 
 	private parseUnary(): Expression {
 		if (this.check(TokenType.NOT) || this.check(TokenType.MINUS)) {
-			const operator = this.advance().value;
+			const operator = this.consume().value;
 			const operand = this.parseUnary();
 			return createUnaryExpression(operator, operand);
 		}
@@ -409,21 +409,21 @@ export class Parser {
 
 		while (true) {
 			if (this.check(TokenType.LPAREN)) {
-				this.advance();
+				this.consume();
 				const args = this.parseArguments();
-				this.expect(TokenType.RPAREN, "Expected ')' after arguments");
+				this.consumeExpect(TokenType.RPAREN, "Expected ')' after arguments");
 				expr = createCallExpression(expr, args);
 			} else if (this.check(TokenType.DOT)) {
-				this.advance();
-				const property = this.expect(
+				this.consume();
+				const property = this.consumeExpect(
 					TokenType.IDENTIFIER,
 					"Expected property name",
 				).value;
 				expr = createMemberExpression(expr, property);
 			} else if (this.check(TokenType.LBRACKET)) {
-				this.advance();
+				this.consume();
 				const index = this.parseExpression();
-				this.expect(TokenType.RBRACKET, "Expected ']' after index");
+				this.consumeExpect(TokenType.RBRACKET, "Expected ']' after index");
 				expr = createIndexExpression(expr, index);
 			} else {
 				break;
@@ -439,7 +439,7 @@ export class Parser {
 		if (!this.check(TokenType.RPAREN)) {
 			do {
 				args.push(this.parseExpression());
-			} while (this.match(TokenType.COMMA));
+			} while (this.consumeIf(TokenType.COMMA));
 		}
 
 		return args;
@@ -452,72 +452,72 @@ export class Parser {
 		}
 
 		// Parenthesized expression
-		if (this.match(TokenType.LPAREN)) {
+		if (this.consumeIf(TokenType.LPAREN)) {
 			const expr = this.parseExpression();
-			this.expect(TokenType.RPAREN, "Expected ')' after expression");
+			this.consumeExpect(TokenType.RPAREN, "Expected ')' after expression");
 			return expr;
 		}
 
 		// Array literal
-		if (this.match(TokenType.LBRACKET)) {
+		if (this.consumeIf(TokenType.LBRACKET)) {
 			const elements: Expression[] = [];
 			if (!this.check(TokenType.RBRACKET)) {
 				do {
 					elements.push(this.parseExpression());
-				} while (this.match(TokenType.COMMA));
+				} while (this.consumeIf(TokenType.COMMA));
 			}
-			this.expect(TokenType.RBRACKET, "Expected ']' after array elements");
+			this.consumeExpect(TokenType.RBRACKET, "Expected ']' after array elements");
 			return createArrayLiteral(elements);
 		}
 
 		// new expression
-		if (this.match(TokenType.NEW)) {
-			const className = this.expect(
+		if (this.consumeIf(TokenType.NEW)) {
+			const className = this.consumeExpect(
 				TokenType.IDENTIFIER,
 				"Expected class name",
 			).value;
-			this.expect(TokenType.LPAREN, "Expected '(' after class name");
+			this.consumeExpect(TokenType.LPAREN, "Expected '(' after class name");
 			const args = this.parseArguments();
-			this.expect(TokenType.RPAREN, "Expected ')' after arguments");
+			this.consumeExpect(TokenType.RPAREN, "Expected ')' after arguments");
 			return createNewExpression(className, args);
 		}
 
 		// this
-		if (this.match(TokenType.THIS)) {
+		if (this.consumeIf(TokenType.THIS)) {
 			return createThisExpression();
 		}
 
 		// super
-		if (this.match(TokenType.SUPER)) {
+		if (this.consumeIf(TokenType.SUPER)) {
 			return createSuperExpression();
 		}
 
 		// Literals
 		if (this.check(TokenType.INT)) {
-			return createIntLiteral(parseInt(this.advance().value, 10));
+			return createIntLiteral(parseInt(this.consume().value, 10));
 		}
 		if (this.check(TokenType.FLOAT)) {
-			return createFloatLiteral(parseFloat(this.advance().value));
+			return createFloatLiteral(parseFloat(this.consume().value));
 		}
 		if (this.check(TokenType.STRING)) {
-			return createStringLiteral(this.advance().value);
+			return createStringLiteral(this.consume().value);
 		}
-		if (this.match(TokenType.TRUE)) {
+		if (this.consumeIf(TokenType.TRUE)) {
 			return createBoolLiteral(true);
 		}
-		if (this.match(TokenType.FALSE)) {
+		if (this.consumeIf(TokenType.FALSE)) {
 			return createBoolLiteral(false);
 		}
-		if (this.match(TokenType.NULL)) {
+		if (this.consumeIf(TokenType.NULL)) {
 			return createNullLiteral();
 		}
 
 		// Identifier
 		if (this.check(TokenType.IDENTIFIER)) {
-			return createIdentifier(this.advance().value);
+			return createIdentifier(this.consume().value);
 		}
 
-		throw this.error(`Unexpected token: ${this.current().type}`);
+		throw this.error(`Unexpected token: ${this.peek().type}`);
 	}
 
 	private isLambda(): boolean {
@@ -571,17 +571,17 @@ export class Parser {
 	}
 
 	private parseLambda(): Expression {
-		this.expect(TokenType.LPAREN, "Expected '(' for lambda");
+		this.consumeExpect(TokenType.LPAREN, "Expected '(' for lambda");
 		const params = this.parseParameters();
-		this.expect(TokenType.RPAREN, "Expected ')' after lambda parameters");
+		this.consumeExpect(TokenType.RPAREN, "Expected ')' after lambda parameters");
 
 		let returnType: TypeAnnotation | null = null;
 		if (this.check(TokenType.COLON)) {
-			this.advance();
+			this.consume();
 			returnType = this.parseTypeAnnotation();
 		}
 
-		this.expect(TokenType.ARROW, "Expected '=>' in lambda");
+		this.consumeExpect(TokenType.ARROW, "Expected '=>' in lambda");
 
 		let body: Expression | BlockStatement;
 		if (this.check(TokenType.LBRACE)) {
@@ -596,12 +596,12 @@ export class Parser {
 	private parseTypeAnnotation(): TypeAnnotation {
 		let type: TypeAnnotation;
 
-		const name = this.expect(TokenType.IDENTIFIER, "Expected type name").value;
+		const name = this.consumeExpect(TokenType.IDENTIFIER, "Expected type name").value;
 
 		if (name === "Array" && this.check(TokenType.LT)) {
-			this.advance(); // consume <
+			this.consume(); // consume <
 			const elementType = this.parseTypeAnnotation();
-			this.expect(TokenType.GT, "Expected '>' after array element type");
+			this.consumeExpect(TokenType.GT, "Expected '>' after array element type");
 			type = createArrayType(elementType);
 		} else {
 			type = createSimpleType(name);
@@ -612,43 +612,43 @@ export class Parser {
 
 	// Utility methods
 
-	private current(): Token {
+	private peek(): Token {
 		return this.tokens[this.position] as Token;
 	}
 
 	private isAtEnd(): boolean {
-		return this.current().type === TokenType.EOF;
+		return this.peek().type === TokenType.EOF;
 	}
 
 	private check(type: TokenType): boolean {
 		if (this.isAtEnd()) return false;
-		return this.current().type === type;
+		return this.peek().type === type;
 	}
 
-	private match(type: TokenType): boolean {
+	private consumeIf(type: TokenType): boolean {
 		if (this.check(type)) {
-			this.advance();
+			this.consume();
 			return true;
 		}
 		return false;
 	}
 
-	private advance(): Token {
+	private consume(): Token {
 		if (!this.isAtEnd()) {
 			this.position++;
 		}
 		return this.tokens[this.position - 1] as Token;
 	}
 
-	private expect(type: TokenType, message: string): Token {
+	private consumeExpect(type: TokenType, message: string): Token {
 		if (this.check(type)) {
-			return this.advance();
+			return this.consume();
 		}
 		throw this.error(message);
 	}
 
 	private error(message: string): Error {
-		const token = this.current();
+		const token = this.peek();
 		return new Error(
 			`Parse error at line ${token.line}, column ${token.column}: ${message}`,
 		);
