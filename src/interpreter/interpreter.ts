@@ -118,7 +118,7 @@ export class Interpreter {
 				return this.executeClassDeclaration(stmt as ClassDeclaration, env);
 
 			default:
-				throw new Error(`Unknown statement kind: ${(stmt as any).kind}`);
+				throw new Error(`Unknown statement kind: ${(stmt as { kind: string }).kind}`);
 		}
 	}
 
@@ -330,7 +330,7 @@ export class Interpreter {
 				return this.evaluateNewExpression(expr as NewExpression, env);
 
 			default:
-				throw new Error(`Unknown expression kind: ${(expr as any).kind}`);
+				throw new Error(`Unknown expression kind: ${(expr as { kind: string }).kind}`);
 		}
 	}
 
@@ -818,7 +818,7 @@ export class Interpreter {
 
 			// Check fields first
 			if (instance.fields.has(expr.property)) {
-				return instance.fields.get(expr.property)!;
+				return instance.fields.get(expr.property) as RuntimeValue;
 			}
 
 			// Check methods
@@ -855,7 +855,7 @@ export class Interpreter {
 		name: string,
 	): FunctionDeclaration | null {
 		if (classValue.methods.has(name)) {
-			return classValue.methods.get(name)!;
+			return classValue.methods.get(name) as FunctionDeclaration;
 		}
 		if (classValue.superClass) {
 			return this.findMethod(classValue.superClass, name);

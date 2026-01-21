@@ -38,7 +38,7 @@ export class Environment {
 
 	lookup(name: string): RuntimeValue {
 		if (this.values.has(name)) {
-			return this.values.get(name)!;
+			return this.values.get(name) as RuntimeValue;
 		}
 
 		if (this.parent) {

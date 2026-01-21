@@ -70,8 +70,9 @@ export class REPL {
 			if (result.kind !== "NullValue") {
 				console.log(valueToRepr(result));
 			}
-		} catch (error: any) {
-			console.error(`Error: ${error.message}`);
+		} catch (error: unknown) {
+			const message = error instanceof Error ? error.message : String(error);
+			console.error(`Error: ${message}`);
 		}
 	}
 }

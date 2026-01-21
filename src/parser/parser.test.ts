@@ -1,6 +1,33 @@
 import { describe, expect, test } from "bun:test";
 import { Lexer } from "../lexer/lexer";
 import { Parser } from "./parser";
+import {
+	assertArrayLiteral,
+	assertArrayType,
+	assertBinaryExpression,
+	assertBoolLiteral,
+	assertCallExpression,
+	assertClassDeclaration,
+	assertExpressionStatement,
+	assertFloatLiteral,
+	assertForStatement,
+	assertFunctionDeclaration,
+	assertIdentifier,
+	assertIfStatement,
+	assertIndexExpression,
+	assertIntLiteral,
+	assertLambdaExpression,
+	assertMemberExpression,
+	assertNewExpression,
+	assertNullLiteral,
+	assertSimpleType,
+	assertStringLiteral,
+	assertUnaryExpression,
+	assertVariableDeclaration,
+	assertWhileStatement,
+	isBinaryExpression,
+	isVariableDeclaration,
+} from "./ast";
 
 // Helper to access array elements with assertion
 function at<T>(arr: T[], index: number): T {
@@ -21,126 +48,150 @@ describe("Parser", () => {
 		const program = parse("42;");
 
 		expect(program.statements.length).toBe(1);
-		expect(at(program.statements, 0).kind).toBe("ExpressionStatement");
-
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("IntLiteral");
-		expect(expr.value).toBe(42);
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertIntLiteral(stmt.expression);
+		expect(stmt.expression.value).toBe(42);
 	});
 
 	test("parses float literal", () => {
 		const program = parse("3.14;");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("FloatLiteral");
-		expect(expr.value).toBe(3.14);
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertFloatLiteral(stmt.expression);
+		expect(stmt.expression.value).toBe(3.14);
 	});
 
 	test("parses string literal", () => {
 		const program = parse('"hello";');
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("StringLiteral");
-		expect(expr.value).toBe("hello");
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertStringLiteral(stmt.expression);
+		expect(stmt.expression.value).toBe("hello");
 	});
 
 	test("parses boolean literals", () => {
 		const program = parse("true; false;");
 
-		expect((program.statements[0] as any).expression.kind).toBe("BoolLiteral");
-		expect((program.statements[0] as any).expression.value).toBe(true);
-		expect((program.statements[1] as any).expression.kind).toBe("BoolLiteral");
-		expect((program.statements[1] as any).expression.value).toBe(false);
+		const stmt0 = at(program.statements, 0);
+		const stmt1 = at(program.statements, 1);
+
+		assertExpressionStatement(stmt0);
+		assertBoolLiteral(stmt0.expression);
+		expect(stmt0.expression.value).toBe(true);
+
+		assertExpressionStatement(stmt1);
+		assertBoolLiteral(stmt1.expression);
+		expect(stmt1.expression.value).toBe(false);
 	});
 
 	test("parses null literal", () => {
 		const program = parse("null;");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("NullLiteral");
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertNullLiteral(stmt.expression);
 	});
 
 	test("parses binary expressions", () => {
 		const program = parse("1 + 2 * 3;");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("BinaryExpression");
-		expect(expr.operator).toBe("+");
-		expect(expr.left.kind).toBe("IntLiteral");
-		expect(expr.left.value).toBe(1);
-		expect(expr.right.kind).toBe("BinaryExpression");
-		expect(expr.right.operator).toBe("*");
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertBinaryExpression(stmt.expression);
+		expect(stmt.expression.operator).toBe("+");
+
+		assertIntLiteral(stmt.expression.left);
+		expect(stmt.expression.left.value).toBe(1);
+
+		assertBinaryExpression(stmt.expression.right);
+		expect(stmt.expression.right.operator).toBe("*");
 	});
 
 	test("parses unary expressions", () => {
 		const program = parse("-5;");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("UnaryExpression");
-		expect(expr.operator).toBe("-");
-		expect(expr.operand.kind).toBe("IntLiteral");
-		expect(expr.operand.value).toBe(5);
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertUnaryExpression(stmt.expression);
+		expect(stmt.expression.operator).toBe("-");
+
+		assertIntLiteral(stmt.expression.operand);
+		expect(stmt.expression.operand.value).toBe(5);
 	});
 
 	test("parses variable declaration", () => {
 		const program = parse("let x: int = 10;");
 
-		expect(at(program.statements, 0).kind).toBe("VariableDeclaration");
-		const decl = program.statements[0] as any;
-		expect(decl.name).toBe("x");
-		expect(decl.type.kind).toBe("SimpleType");
-		expect(decl.type.name).toBe("int");
-		expect(decl.value.kind).toBe("IntLiteral");
-		expect(decl.value.value).toBe(10);
-		expect(decl.isConst).toBe(false);
+		const stmt = at(program.statements, 0);
+		assertVariableDeclaration(stmt);
+		expect(stmt.name).toBe("x");
+
+		assertSimpleType(stmt.type);
+		expect(stmt.type.name).toBe("int");
+
+		assertIntLiteral(stmt.value);
+		expect(stmt.value.value).toBe(10);
+
+		expect(stmt.isConst).toBe(false);
 	});
 
 	test("parses const declaration", () => {
 		const program = parse("const PI: float = 3.14;");
 
-		const decl = program.statements[0] as any;
-		expect(decl.name).toBe("PI");
-		expect(decl.isConst).toBe(true);
+		const stmt = at(program.statements, 0);
+		assertVariableDeclaration(stmt);
+		expect(stmt.name).toBe("PI");
+		expect(stmt.isConst).toBe(true);
 	});
 
 	test("parses function declaration", () => {
 		const program = parse("func add(a: int, b: int): int { return a + b; }");
 
-		expect(at(program.statements, 0).kind).toBe("FunctionDeclaration");
-		const fn = program.statements[0] as any;
-		expect(fn.name).toBe("add");
-		expect(fn.params.length).toBe(2);
-		expect(fn.params[0].name).toBe("a");
-		expect(fn.params[0].type.name).toBe("int");
-		expect(fn.returnType.name).toBe("int");
-		expect(fn.body.statements.length).toBe(1);
+		const stmt = at(program.statements, 0);
+		assertFunctionDeclaration(stmt);
+		expect(stmt.name).toBe("add");
+		expect(stmt.params.length).toBe(2);
+
+		const param0 = at(stmt.params, 0);
+		expect(param0.name).toBe("a");
+		assertSimpleType(param0.type);
+		expect(param0.type.name).toBe("int");
+
+		assertSimpleType(stmt.returnType);
+		expect(stmt.returnType.name).toBe("int");
+
+		expect(stmt.body.statements.length).toBe(1);
 	});
 
 	test("parses if statement", () => {
 		const program = parse("if (x > 0) { print(x); }");
 
-		expect(at(program.statements, 0).kind).toBe("IfStatement");
-		const ifStmt = program.statements[0] as any;
-		expect(ifStmt.condition.kind).toBe("BinaryExpression");
-		expect(ifStmt.condition.operator).toBe(">");
-		expect(ifStmt.consequence.kind).toBe("BlockStatement");
+		const stmt = at(program.statements, 0);
+		assertIfStatement(stmt);
+		assertBinaryExpression(stmt.condition);
+		expect(stmt.condition.operator).toBe(">");
+		expect(stmt.consequence.kind).toBe("BlockStatement");
 	});
 
 	test("parses if-else statement", () => {
 		const program = parse("if (x > 0) { print(1); } else { print(2); }");
 
-		const ifStmt = program.statements[0] as any;
-		expect(ifStmt.alternative).not.toBeNull();
-		expect(ifStmt.alternative.kind).toBe("BlockStatement");
+		const stmt = at(program.statements, 0);
+		assertIfStatement(stmt);
+		expect(stmt.alternative).not.toBeNull();
+		expect(stmt.alternative?.kind).toBe("BlockStatement");
 	});
 
 	test("parses while statement", () => {
 		const program = parse("while (x > 0) { x = x - 1; }");
 
-		expect(at(program.statements, 0).kind).toBe("WhileStatement");
-		const whileStmt = program.statements[0] as any;
-		expect(whileStmt.condition.kind).toBe("BinaryExpression");
-		expect(whileStmt.body.kind).toBe("BlockStatement");
+		const stmt = at(program.statements, 0);
+		assertWhileStatement(stmt);
+		assertBinaryExpression(stmt.condition);
+		expect(stmt.body.kind).toBe("BlockStatement");
 	});
 
 	test("parses for statement", () => {
@@ -148,57 +199,62 @@ describe("Parser", () => {
 			"for (let i: int = 0; i < 10; i = i + 1) { print(i); }",
 		);
 
-		expect(at(program.statements, 0).kind).toBe("ForStatement");
-		const forStmt = program.statements[0] as any;
-		expect(forStmt.init.kind).toBe("VariableDeclaration");
-		expect(forStmt.condition.kind).toBe("BinaryExpression");
-		expect(forStmt.update.kind).toBe("AssignmentExpression");
+		const stmt = at(program.statements, 0);
+		assertForStatement(stmt);
+		expect(stmt.init && isVariableDeclaration(stmt.init)).toBe(true);
+		expect(stmt.condition && isBinaryExpression(stmt.condition)).toBe(true);
+		expect(stmt.update?.kind).toBe("AssignmentExpression");
 	});
 
 	test("parses call expression", () => {
 		const program = parse("print(1, 2, 3);");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("CallExpression");
-		expect(expr.callee.kind).toBe("Identifier");
-		expect(expr.callee.name).toBe("print");
-		expect(expr.arguments.length).toBe(3);
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertCallExpression(stmt.expression);
+		assertIdentifier(stmt.expression.callee);
+		expect(stmt.expression.callee.name).toBe("print");
+		expect(stmt.expression.arguments.length).toBe(3);
 	});
 
 	test("parses array literal", () => {
 		const program = parse("[1, 2, 3];");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("ArrayLiteral");
-		expect(expr.elements.length).toBe(3);
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertArrayLiteral(stmt.expression);
+		expect(stmt.expression.elements.length).toBe(3);
 	});
 
 	test("parses index expression", () => {
 		const program = parse("arr[0];");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("IndexExpression");
-		expect(expr.object.kind).toBe("Identifier");
-		expect(expr.index.kind).toBe("IntLiteral");
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertIndexExpression(stmt.expression);
+		assertIdentifier(stmt.expression.object);
+		assertIntLiteral(stmt.expression.index);
 	});
 
 	test("parses member expression", () => {
 		const program = parse("obj.field;");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("MemberExpression");
-		expect(expr.object.kind).toBe("Identifier");
-		expect(expr.property).toBe("field");
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertMemberExpression(stmt.expression);
+		assertIdentifier(stmt.expression.object);
+		expect(stmt.expression.property).toBe("field");
 	});
 
 	test("parses lambda expression", () => {
 		const program = parse("(x: int): int => x * 2;");
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("LambdaExpression");
-		expect(expr.params.length).toBe(1);
-		expect(expr.params[0].name).toBe("x");
-		expect(expr.body.kind).toBe("BinaryExpression");
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertLambdaExpression(stmt.expression);
+		expect(stmt.expression.params.length).toBe(1);
+		expect(at(stmt.expression.params, 0).name).toBe("x");
+		assertBinaryExpression(stmt.expression.body);
 	});
 
 	test("parses class declaration", () => {
@@ -218,12 +274,12 @@ describe("Parser", () => {
       }
     `);
 
-		expect(at(program.statements, 0).kind).toBe("ClassDeclaration");
-		const classDecl = program.statements[0] as any;
-		expect(classDecl.name).toBe("Person");
-		expect(classDecl.fields.length).toBe(2);
-		expect(classDecl.constructor).not.toBeNull();
-		expect(classDecl.methods.length).toBe(1);
+		const stmt = at(program.statements, 0);
+		assertClassDeclaration(stmt);
+		expect(stmt.name).toBe("Person");
+		expect(stmt.fields.length).toBe(2);
+		expect(stmt.constructor).not.toBeNull();
+		expect(stmt.methods.length).toBe(1);
 	});
 
 	test("parses class with extends", () => {
@@ -238,26 +294,30 @@ describe("Parser", () => {
       }
     `);
 
-		const classDecl = program.statements[0] as any;
-		expect(classDecl.name).toBe("Student");
-		expect(classDecl.superClass).toBe("Person");
+		const stmt = at(program.statements, 0);
+		assertClassDeclaration(stmt);
+		expect(stmt.name).toBe("Student");
+		expect(stmt.superClass).toBe("Person");
 	});
 
 	test("parses new expression", () => {
 		const program = parse('new Person("Alice", 30);');
 
-		const expr = (program.statements[0] as any).expression;
-		expect(expr.kind).toBe("NewExpression");
-		expect(expr.className).toBe("Person");
-		expect(expr.arguments.length).toBe(2);
+		const stmt = at(program.statements, 0);
+		assertExpressionStatement(stmt);
+		assertNewExpression(stmt.expression);
+		expect(stmt.expression.className).toBe("Person");
+		expect(stmt.expression.arguments.length).toBe(2);
 	});
 
 	test("parses array type annotation", () => {
 		const program = parse("let arr: Array<int> = [1, 2, 3];");
 
-		const decl = program.statements[0] as any;
-		expect(decl.type.kind).toBe("ArrayType");
-		expect(decl.type.elementType.kind).toBe("SimpleType");
-		expect(decl.type.elementType.name).toBe("int");
+		const stmt = at(program.statements, 0);
+		assertVariableDeclaration(stmt);
+
+		assertArrayType(stmt.type);
+		assertSimpleType(stmt.type.elementType);
+		expect(stmt.type.elementType.name).toBe("int");
 	});
 });

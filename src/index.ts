@@ -10,8 +10,8 @@ function runFile(filePath: string, skipTypeCheck: boolean = false): void {
 	try {
 		const source = readFileSync(filePath, "utf-8");
 		run(source, skipTypeCheck);
-	} catch (error: any) {
-		if (error.code === "ENOENT") {
+	} catch (error: unknown) {
+		if (error instanceof Error && "code" in error && error.code === "ENOENT") {
 			console.error(`Error: File not found: ${filePath}`);
 			process.exit(1);
 		}
@@ -45,8 +45,9 @@ function run(source: string, skipTypeCheck: boolean = false): void {
 		// Interpretation
 		const interpreter = new Interpreter();
 		interpreter.interpret(program);
-	} catch (error: any) {
-		console.error(`Error: ${error.message}`);
+	} catch (error: unknown) {
+		const message = error instanceof Error ? error.message : String(error);
+		console.error(`Error: ${message}`);
 		process.exit(1);
 	}
 }

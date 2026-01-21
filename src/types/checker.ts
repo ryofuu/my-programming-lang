@@ -217,7 +217,7 @@ export class TypeChecker {
 				break;
 
 			default:
-				this.addError(`Unknown statement kind: ${(stmt as any).kind}`);
+				this.addError(`Unknown statement kind: ${(stmt as { kind: string }).kind}`);
 		}
 	}
 
@@ -230,8 +230,8 @@ export class TypeChecker {
 		if (stmt.type) {
 			try {
 				declaredType = annotationToType(stmt.type, env);
-			} catch (e: any) {
-				this.addError(e.message);
+			} catch (e: unknown) {
+				this.addError(e instanceof Error ? e.message : String(e));
 				return;
 			}
 		}
@@ -273,8 +273,8 @@ export class TypeChecker {
 				const paramType = annotationToType(param.type, env);
 				paramTypes.push(paramType);
 				funcEnv.define(param.name, paramType);
-			} catch (e: any) {
-				this.addError(e.message);
+			} catch (e: unknown) {
+				this.addError(e instanceof Error ? e.message : String(e));
 				paramTypes.push(ANY_TYPE);
 				funcEnv.define(param.name, ANY_TYPE);
 			}
@@ -284,8 +284,8 @@ export class TypeChecker {
 		if (stmt.returnType) {
 			try {
 				returnType = annotationToType(stmt.returnType, env);
-			} catch (e: any) {
-				this.addError(e.message);
+			} catch (e: unknown) {
+				this.addError(e instanceof Error ? e.message : String(e));
 			}
 		}
 
@@ -417,8 +417,8 @@ export class TypeChecker {
 			try {
 				const fieldType = annotationToType(field.type, env);
 				fields.set(field.name, fieldType);
-			} catch (e: any) {
-				this.addError(e.message);
+			} catch (e: unknown) {
+				this.addError(e instanceof Error ? e.message : String(e));
 				fields.set(field.name, ANY_TYPE);
 			}
 		}
@@ -446,8 +446,8 @@ export class TypeChecker {
 					const paramType = annotationToType(param.type, env);
 					paramTypes.push(paramType);
 					methodEnv.define(param.name, paramType);
-				} catch (e: any) {
-					this.addError(e.message);
+				} catch (e: unknown) {
+					this.addError(e instanceof Error ? e.message : String(e));
 					paramTypes.push(ANY_TYPE);
 					methodEnv.define(param.name, ANY_TYPE);
 				}
@@ -457,8 +457,8 @@ export class TypeChecker {
 			if (method.returnType) {
 				try {
 					returnType = annotationToType(method.returnType, env);
-				} catch (e: any) {
-					this.addError(e.message);
+				} catch (e: unknown) {
+					this.addError(e instanceof Error ? e.message : String(e));
 				}
 			}
 
@@ -482,8 +482,8 @@ export class TypeChecker {
 				try {
 					const paramType = annotationToType(param.type, env);
 					constructorEnv.define(param.name, paramType);
-				} catch (e: any) {
-					this.addError(e.message);
+				} catch (e: unknown) {
+					this.addError(e instanceof Error ? e.message : String(e));
 					constructorEnv.define(param.name, ANY_TYPE);
 				}
 			}
@@ -571,7 +571,7 @@ export class TypeChecker {
 				return this.checkNewExpression(expr as NewExpression, env);
 
 			default:
-				this.addError(`Unknown expression kind: ${(expr as any).kind}`);
+				this.addError(`Unknown expression kind: ${(expr as { kind: string }).kind}`);
 				return ANY_TYPE;
 		}
 	}
@@ -738,12 +738,12 @@ export class TypeChecker {
 
 			// Check fields
 			if (classType.fields.has(expr.property)) {
-				return classType.fields.get(expr.property)!;
+				return classType.fields.get(expr.property) as MochiType;
 			}
 
 			// Check methods
 			if (classType.methods.has(expr.property)) {
-				return classType.methods.get(expr.property)!;
+				return classType.methods.get(expr.property) as MochiType;
 			}
 
 			this.addError(
@@ -840,8 +840,8 @@ export class TypeChecker {
 				const paramType = annotationToType(param.type, env);
 				paramTypes.push(paramType);
 				lambdaEnv.define(param.name, paramType);
-			} catch (e: any) {
-				this.addError(e.message);
+			} catch (e: unknown) {
+				this.addError(e instanceof Error ? e.message : String(e));
 				paramTypes.push(ANY_TYPE);
 				lambdaEnv.define(param.name, ANY_TYPE);
 			}
@@ -851,8 +851,8 @@ export class TypeChecker {
 		if (expr.returnType) {
 			try {
 				returnType = annotationToType(expr.returnType, env);
-			} catch (e: any) {
-				this.addError(e.message);
+			} catch (e: unknown) {
+				this.addError(e instanceof Error ? e.message : String(e));
 			}
 		}
 

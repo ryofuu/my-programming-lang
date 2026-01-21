@@ -76,7 +76,8 @@ export function registerBuiltins(env: Environment): void {
 			if (arr.elements.length === 0) {
 				throw new Error("Cannot pop from empty array");
 			}
-			return arr.elements.pop()!;
+			const element = arr.elements.pop();
+			return element as RuntimeValue;
 		}),
 	);
 

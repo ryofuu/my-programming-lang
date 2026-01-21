@@ -181,7 +181,7 @@ export class TypeEnvironment {
 
 	lookup(name: string): MochiType | null {
 		if (this.types.has(name)) {
-			return this.types.get(name)!;
+			return this.types.get(name) as MochiType;
 		}
 		if (this.parent) {
 			return this.parent.lookup(name);
@@ -238,7 +238,7 @@ export function annotationToType(
 		}
 		default:
 			throw new Error(
-				`Unknown type annotation kind: ${(annotation as any).kind}`,
+				`Unknown type annotation kind: ${(annotation as { kind: string }).kind}`,
 			);
 	}
 }
